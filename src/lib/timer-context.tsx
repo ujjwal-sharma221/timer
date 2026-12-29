@@ -21,6 +21,7 @@ const GOAL_KEY = 'timer-daily-goal-hours'
 type TimerContextValue = {
   data: DashboardData
   now: number
+  hydrated: boolean
   mode: TimerMode
   focusMinutes: number
   label: string
@@ -54,6 +55,7 @@ export function TimerProvider({
 }) {
   const [data, setData] = useState<DashboardData>(initialData)
   const [now, setNow] = useState(() => new Date(initialData.serverNow).getTime())
+  const [hydrated, setHydrated] = useState(false)
   const [mode, setMode] = useState<TimerMode>('stopwatch')
   const [focusMinutes, setFocusMinutes] = useState(25)
   const [label, setLabel] = useState('')
@@ -88,6 +90,8 @@ export function TimerProvider({
 
   useEffect(() => {
     timeZone.current = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+    setNow(Date.now())
+    setHydrated(true)
     setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
     try {
       const savedSound = localStorage.getItem(SOUND_KEY)
@@ -242,7 +246,8 @@ export function TimerProvider({
     setTheme((prev) => {
       const next = prev === 'dark' ? 'light' : 'dark'
       document.documentElement.dataset.theme = next
-      const color = next === 'dark' ? '#0e0f0e' : '#f5f4f0'
+      document.documentElement.classList.toggle('dark', next === 'dark')
+      const color = next === 'dark' ? '#1a1823' : '#f8f7fa'
       document.querySelectorAll('meta[name="theme-color"]').forEach((el) => {
         el.setAttribute('content', color)
       })
@@ -269,6 +274,7 @@ export function TimerProvider({
     () => ({
       data,
       now,
+      hydrated,
       mode,
       focusMinutes,
       label,
@@ -291,7 +297,7 @@ export function TimerProvider({
       notify,
     }),
     [
-      data, now, mode, focusMinutes, label, category, busy, connected,
+      data, now, hydrated, mode, focusMinutes, label, category, busy, connected,
       theme, soundEnabled, goalHours, toast, setGoalHours, runAction,
       toggleTheme, toggleSound, dismissToast, notify,
     ],

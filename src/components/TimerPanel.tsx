@@ -83,7 +83,7 @@ export function TimerPanel({
   const tipAngle = ((progress * 360 - 90) * Math.PI) / 180
   const tipX = CX + Math.cos(tipAngle) * RING_R
   const tipY = CY + Math.sin(tipAngle) * RING_R
-  const ringColor = active?.color ?? 'var(--accent)'
+  const ringColor = active?.color ?? 'var(--primary)'
 
   const statusTone = !active
     ? 'neutral'
@@ -177,7 +177,7 @@ export function TimerPanel({
             cy={CY}
             r={RING_R}
             transform={`rotate(-90 ${CX} ${CY})`}
-            stroke={active ? ringColor : mode === 'focus' ? 'var(--separator-strong)' : 'var(--accent)'}
+            stroke={active ? ringColor : mode === 'focus' ? 'var(--separator-strong)' : 'var(--primary)'}
             strokeDasharray={CIRCUMFERENCE}
             strokeDashoffset={CIRCUMFERENCE * (1 - progress)}
             style={{ opacity: active || mode === 'focus' ? 1 : 0.25 }}

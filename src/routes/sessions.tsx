@@ -37,7 +37,7 @@ function localDayId(iso: string) {
 }
 
 function SessionsPage() {
-  const { data, now, busy, runAction } = useTimer()
+  const { data, now, hydrated, busy, runAction } = useTimer()
 
   const [query, setQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('ALL')
@@ -70,6 +70,7 @@ function SessionsPage() {
   )
 
   const groups = useMemo(() => {
+    if (!hydrated) return []
     const map = new Map<string, { label: string; sessions: TimerSession[]; totalMs: number }>()
     for (const s of filtered) {
       const id = localDayId(s.startedAt)
@@ -80,14 +81,14 @@ function SessionsPage() {
         existing.totalMs += ms
       } else {
         map.set(id, {
-          label: localDayHeading(s.startedAt, now),
+          label: hydrated ? localDayHeading(s.startedAt, now) : '',
           sessions: [s],
           totalMs: ms,
         })
       }
     }
     return [...map.entries()].map(([id, group]) => ({ id, ...group }))
-  }, [filtered, now])
+  }, [filtered, now, hydrated])
 
   const handleExport = () => {
     const csv = sessionsToCsv(filtered)
@@ -369,8 +370,7 @@ function SessionsPage() {
                         <span>
                           {session.category}
                           {session.presetId ? ' · Saved timer' : session.targetMs ? ' · Focus' : ' · Independent'}
-                          {' · '}
-                          {formatSessionWhen(session, now)}
+                          {hydrated ? ` · ${formatSessionWhen(session, now)}` : ''}
                         </span>
                       </div>
                       <time className="session-duration">{formatDuration(elapsedMs(session))}</time>

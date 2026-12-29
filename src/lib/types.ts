@@ -59,7 +59,7 @@ export type DashboardData = {
 export const CATEGORIES = ['Deep work', 'Study', 'Build', 'Read', 'Admin', 'Other'] as const
 
 export const PRESET_COLORS = [
-  '#156a42',
+  '#8a79ab',
   '#2563eb',
   '#7c3aed',
   '#c2410c',

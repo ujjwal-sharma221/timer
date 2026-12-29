@@ -16,6 +16,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const {
     data,
     now,
+    hydrated,
     connected,
     theme,
     soundEnabled,
@@ -28,6 +29,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const active = data.active
   const showMiniTimer = Boolean(active && pathname !== '/')
+  const clockLabel = hydrated ? formatClock(new Date(now)) : null
 
   const remaining = active ? remainingMs(active, now) : null
   const miniDisplay = active
@@ -51,7 +53,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <circle cx="12" cy="13" r="7.5" stroke="var(--bg)" strokeWidth="2.1" />
               <path
                 d="M12 9v4l2.8 1.8"
-                stroke="var(--accent)"
+                stroke="var(--primary)"
                 strokeWidth="2.1"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -92,9 +94,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span className="mini-timer-label">{active.label}</span>
             </Link>
           ) : (
-            <div className="clock-pill" aria-label={`Current time ${formatClock(new Date(now))}`}>
+            <div
+              className="clock-pill"
+              aria-label={clockLabel ? `Current time ${clockLabel}` : 'Current time'}
+            >
               <span className={connected ? 'clock-dot' : 'clock-dot clock-dot-off'} aria-hidden />
-              <time suppressHydrationWarning>{formatClock(new Date(now))}</time>
+              <time>{clockLabel ?? '--:--'}</time>
             </div>
           )}
           <SoundToggle enabled={soundEnabled} onToggle={toggleSound} />

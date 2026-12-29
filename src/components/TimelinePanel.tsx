@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { TimerSession } from '~/lib/types'
+import { useTimer } from '~/lib/timer-context'
 import {
   elapsedMs,
   formatHuman,
@@ -15,8 +16,34 @@ function dayKey(date: Date) {
 }
 
 export function TimelinePanel({ sessions, now }: { sessions: TimerSession[]; now: number }) {
+  const { hydrated } = useTimer()
   const [inspected, setInspected] = useState<DaySlice | null>(null)
   const [selectedDayKey, setSelectedDayKey] = useState<string | null>(null)
+
+  if (!hydrated) {
+    return (
+      <Panel title="Timeline" subtitle="Last 7 days · overnight sessions split at midnight">
+        <div className="timeline-scale" aria-hidden>
+          <span>12a</span>
+          <span>6a</span>
+          <span>12p</span>
+          <span>6p</span>
+          <span>12a</span>
+        </div>
+        <div className="timeline-days" aria-hidden>
+          {Array.from({ length: 7 }, (_, i) => (
+            <div className="timeline-row" key={i}>
+              <div className="timeline-day">
+                <strong>{i === 6 ? 'Today' : '—'}</strong>
+                <span>—</span>
+              </div>
+              <div className="timeline-track" />
+            </div>
+          ))}
+        </div>
+      </Panel>
+    )
+  }
 
   const days = Array.from({ length: 7 }, (_, i) => {
     const start = new Date(now)
@@ -151,7 +178,7 @@ export function TimelinePanel({ sessions, now }: { sessions: TimerSession[]; now
       <div className="timeline-footer">
         <div className="timeline-legend">
           <span>
-            <i className="legend-dot" style={{ background: 'var(--accent)' }} aria-hidden />
+            <i className="legend-dot" style={{ background: 'var(--primary)' }} aria-hidden />
             Saved timer
           </span>
           <span>

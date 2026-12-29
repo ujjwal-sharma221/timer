@@ -11,7 +11,7 @@ export const Route = createFileRoute('/timers')({
 })
 
 function TimersPage() {
-  const { data, busy, mode, focusMinutes, runAction } = useTimer()
+  const { data, hydrated, busy, mode, focusMinutes, runAction } = useTimer()
   const navigate = useNavigate()
 
   const [creating, setCreating] = useState(false)
@@ -284,7 +284,7 @@ function TimersPage() {
 
                 <div className="preset-card-footer">
                   <span className="preset-last-used">
-                    {lastUsed ? `Last ${formatDateTime(lastUsed)}` : 'Not used yet'}
+                    {hydrated && lastUsed ? `Last ${formatDateTime(lastUsed)}` : lastUsed ? 'Recently used' : 'Not used yet'}
                   </span>
                   <Button
                     className="small-button"
